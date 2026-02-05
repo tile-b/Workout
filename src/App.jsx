@@ -1,11 +1,25 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Navigation } from './components/Navigation'
+import { SubNavigation } from './components/SubNavigation'
 import { WorkoutCard } from './components/WorkoutCard'
 import { ChevronDown, Dumbbell, Flag } from 'lucide-react'
 import armsIcon from './assets/biceps.png'
+import bicepsActiveIcon from './assets/bicepsActive.png'
+import tricepsActiveIcon from './assets/tricepsActive.png'
+import forearmsActiveIcon from './assets/forearmsActive.png'
 import legsIcon from './assets/leg.png'
+import quadsActiveIcon from './assets/quadsActive.png'
+import hamstringsActiveIcon from './assets/hamstringsActive.png'
+import calvesActiveIcon from './assets/calvesActive.png'
+import glutesActiveIcon from './assets/glutesActive.png'
 import backIcon from './assets/back.png'
+import latsActiveIcon from './assets/latsActive.png'
+import trapsActiveIcon from './assets/trapsActive.png'
+import lowbackActiveIcon from './assets/lowbackActive.png'
 import chestIcon from './assets/chest.png'
+import upperActiveIcon from './assets/upperActive.png'
+import lowerActiveIcon from './assets/lowerActive.png'
+import innerActiveIcon from './assets/innerActive.png'
 import splitsIcon from './assets/splits.png'
 import muscleGroupsIcon from './assets/muscle-group.png'
 import muscleSplitsIcon from './assets/muscle-splits.png'
@@ -15,6 +29,7 @@ function App() {
   const [appMode, setAppMode] = useState('body'); // 'body' | 'splits'
   const [activeTabBody, setActiveTabBody] = useState('arms');
   const [activeTabSplits, setActiveTabSplits] = useState('split1');
+  const [activeSubTab, setActiveSubTab] = useState('');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [lang, setLang] = useState('en');
 
@@ -38,10 +53,48 @@ function App() {
     { id: 'split4', label: t.nav_split4, type: 'text' },
   ];
 
+  const SUB_CATEGORIES = {
+    arms: [
+      { id: 'biceps', label: t.sub_biceps, icon: armsIcon, activeIcon: bicepsActiveIcon }, // Placeholder icon
+      { id: 'triceps', label: t.sub_triceps, icon: armsIcon, activeIcon: tricepsActiveIcon },
+      { id: 'forearms', label: t.sub_forearms, icon: armsIcon, activeIcon: forearmsActiveIcon },
+    ],
+    back: [
+      { id: 'lats', label: t.sub_lats, icon: backIcon, activeIcon: latsActiveIcon },
+      { id: 'traps', label: t.sub_traps, icon: backIcon, activeIcon: trapsActiveIcon },
+      { id: 'lower_back', label: t.sub_lower_back, icon: backIcon, activeIcon: lowbackActiveIcon },
+    ],
+    chest: [
+      { id: 'upper', label: t.sub_upper_chest, icon: chestIcon, activeIcon: upperActiveIcon },
+      { id: 'lower', label: t.sub_lower_chest, icon: chestIcon, activeIcon: lowerActiveIcon },
+      { id: 'inner', label: t.sub_inner_chest, icon: chestIcon, activeIcon: innerActiveIcon },
+    ],
+    legs: [
+      { id: 'quads', label: t.sub_quads, icon: legsIcon, activeIcon: quadsActiveIcon },
+      { id: 'hamstrings', label: t.sub_hamstrings, icon: legsIcon, activeIcon: hamstringsActiveIcon },
+      { id: 'calves', label: t.sub_calves, icon: legsIcon, activeIcon: calvesActiveIcon },
+      { id: 'glutes', label: t.sub_glutes, icon: legsIcon, activeIcon: glutesActiveIcon },
+    ]
+  };
+
   const currentNavItems = appMode === 'body' ? BODY_NAV_ITEMS : SPLITS_NAV_ITEMS;
+  const currentSubItems = appMode === 'body' ? (SUB_CATEGORIES[activeTabBody] || []) : [];
+
+  // Reset sub-tab when body tab changes
+  useEffect(() => {
+    if (appMode === 'body' && currentSubItems.length > 0) {
+      setActiveSubTab(currentSubItems[0].id);
+    } else {
+      setActiveSubTab('');
+    }
+  }, [activeTabBody, appMode, lang]);
 
   const getTitle = () => {
-    return t[activeTab] || 'Workout';
+    if (appMode === 'body') {
+      const subItem = currentSubItems.find(item => item.id === activeSubTab);
+      return subItem ? `${t[activeTabBody]} - ${subItem.label}` : t[activeTabBody];
+    }
+    return t[activeTab];
   }
 
   const toggleLanguage = () => {
@@ -77,8 +130,19 @@ function App() {
         </button>
       </header>
 
+      {/* Sub Navigation */}
+      {appMode === 'body' && (
+        <div className="sticky top-[61px] z-5 bg-background/95 backdrop-blur-sm border-b border-white/5">
+          <SubNavigation
+            items={currentSubItems}
+            activeItem={activeSubTab}
+            onItemChange={setActiveSubTab}
+          />
+        </div>
+      )}
+
       {/* Drawer Overlay */}
-      <div className={`fixed top-[61px] left-0 right-0 z-10 bg-surface/95 backdrop-blur-xl border-b border-white/10 shadow-2xl transition-all duration-500 ease-in-out origin-top
+      <div className={`fixed top-[61px] left-0 right-0 z-30 bg-surface/95 backdrop-blur-xl border-b border-white/10 shadow-2xl transition-all duration-500 ease-in-out origin-top
           ${isDrawerOpen ? 'opacity-100 translate-y-0 visible' : 'opacity-0 -translate-y-10 invisible pointer-events-none'}`}>
         <div className="flex justify-around items-start p-4 pb-6">
 
